@@ -1,0 +1,448 @@
+# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["main"]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAMIYA MINI 4WD - TRACK ANALYZER DASHBOARD v7.1 (LET'S & GO EDITION)</title>
+    <style>
+        :root {
+            --tamiya-blue: #004494;
+            --tamiya-red: #de162b;
+            --tamiya-white: #ffffff;
+            --tamiya-dark: #121212;
+            --tamiya-gray: #1a1a1a;
+            --neon-green: #39ff14;
+            --neon-yellow: #fff01f;
+            --neon-pink: #ff007f;
+            --neon-cyan: #00e5ff;
+        }
+
+        body {
+            background-color: var(--tamiya-dark);
+            color: var(--tamiya-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            border: 4px solid var(--tamiya-blue);
+            box-shadow: 0 0 20px rgba(0, 68, 148, 0.5);
+            background-color: var(--tamiya-gray);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tamiya-header {
+            background: linear-gradient(90deg, var(--tamiya-blue) 0%, var(--tamiya-blue) 45%, var(--tamiya-white) 45%, var(--tamiya-white) 55%, var(--tamiya-red) 55%, var(--tamiya-red) 100%);
+            padding: 25px;
+            text-align: center;
+            text-shadow: 2px 2px var(--tamiya-dark);
+            border-bottom: 4px solid var(--tamiya-white);
+        }
+
+        .tamiya-header h1 {
+            margin: 0;
+            font-size: 32px;
+            letter-spacing: 3px;
+            color: var(--tamiya-white);
+            font-weight: 900;
+        }
+
+        .system-status {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 6px 18px;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 20px;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            text-transform: uppercase;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #333;
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        .panel-box.boss-panel {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 12px rgba(57, 255, 20, 0.15);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 0;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .boss-title { color: var(--neon-green); border-bottom-color: var(--neon-green); }
+        .control-title { color: var(--tamiya-red); border-bottom-color: var(--tamiya-red); }
+
+        .avatar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .avatar-boss {
+            width: 120px;
+            height: 120px;
+            background: #ffcc99;
+            border-radius: 50%;
+            position: relative;
+            border: 4px solid var(--neon-green);
+            overflow: visible;
+            box-shadow: 0 0 15px rgba(57,255,20,0.3);
+        }
+        .avatar-boss::before {
+            content: "★";
+            position: absolute;
+            top: -10px; left: 10px; right: 10px; height: 40px;
+            background: #2e7d32; border-radius: 40px 40px 0 0;
+            color: #fff; text-align: center; font-size: 18px; line-height: 35px;
+        }
+        .avatar-boss::after {
+            content: "●  ● \A  ━━━";
+            white-space: pre;
+            position: absolute;
+            top: 45px; left: 0; right: 0;
+            color: #333; text-align: center; font-weight: bold; font-size: 16px;
+        }
+        .boss-cat {
+            width: 45px; height: 45px; background: #fff; border-radius: 50%;
+            position: absolute; bottom: 0; right: -15px; border: 2px solid #333;
+        }
+        .boss-cat::before { content: "▲ ▲"; color: #fff; font-size: 10px; position: absolute; top: -8px; left: 8px; letter-spacing: 6px; }
+        .boss-cat::after { content: "•ω•"; color: #333; font-size: 12px; position: absolute; top: 12px; left: 10px; }
+
+        /* Let's & Go Styled CSS Avatars */
+        .analyst-avatar { width: 65px; height: 65px; border-radius: 50%; margin: 0 auto 10px auto; position: relative; border: 3px solid #fff; }
+        
+        /* Tokichi Avatar (สายเทคนิคอล แทร็กสนาม) */
+        .av-tokichi { background: #ffe0b2; border-color: var(--neon-cyan); }
+        .av-tokichi::before { content: "🐒"; font-size: 26px; position: absolute; top: 12px; left: 18px; }
+        .av-tokichi::after { content: "👑"; font-size: 16px; position: absolute; top: -12px; left: 22px; }
+
+        /* Dr. Tsuchiya Avatar (สายคำนวณวิศวกรรม ทอร์ค เกียร์ มอเตอร์) */
+        .av-tsuchiya { background: #e8eaf6; border-color: var(--neon-yellow); }
+        .av-tsuchiya::before { content: "👨‍🔬"; font-size: 26px; position: absolute; top: 12px; left: 18px; }
+        .av-tsuchiya::after { content: "⚙️"; font-size: 14px; position: absolute; top: -10px; left: 24px; }
+
+        /* Retsu Avatar (สายโมดิฟายด์และข้อมูลโรลเลอร์เข้าโค้งเสถียร) */
+        .av-retsu { background: #ffffe0; border-color: var(--neon-pink); }
+        .av-retsu::before { content: "👦"; font-size: 26px; position: absolute; top: 12px; left: 18px; }
+        .av-retsu::after { content: "🔴"; font-size: 12px; position: absolute; top: -5px; left: 26px; }
+
+        .boss-quote { font-style: italic; color: #ddd; font-size: 13px; line-height: 1.4; background-color: rgba(0,0,0,0.3); padding: 12px; border-left: 4px solid var(--neon-green); border-radius: 0 4px 4px 0; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: bold; color: var(--neon-yellow); margin-bottom: 6px; text-transform: uppercase; }
+        .tamiya-select { width: 100%; padding: 10px; background-color: #222; color: #fff; border: 2px solid var(--tamiya-blue); border-radius: 4px; font-weight: bold; font-size: 14px; outline: none; }
+
+        .btn { background-color: var(--tamiya-blue); color: var(--tamiya-white); border: 2px solid var(--tamiya-white); padding: 12px 20px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 5px; margin-bottom: 10px; text-transform: uppercase; border-radius: 4px; display: block; text-align: center; box-sizing: border-box; }
+        .btn:hover { background-color: var(--tamiya-red); }
+        .btn-sync { background-color: #de162b; margin-top: 10px; }
+        .btn-ai { background-color: #4a148c; border-color: var(--neon-pink); }
+        .btn-ai:hover { background-color: var(--neon-pink); color: #000; }
+        .btn-kb { background-color: #006064; border-color: var(--neon-cyan); }
+        .btn-kb:hover { background-color: var(--neon-cyan); color: #000; }
+
+        .analysts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .analyst-card { background-color: rgba(0, 0, 0, 0.5); border-top: 4px solid var(--tamiya-blue); padding: 15px; border-radius: 4px; text-align: center; }
+        .card-track { border-top-color: var(--neon-cyan); color: var(--neon-cyan); }
+        .card-torque { border-top-color: var(--neon-yellow); color: var(--neon-yellow); }
+        .card-data { border-top-color: var(--neon-pink); color: var(--neon-pink); }
+        .analyst-status { font-size: 11px; color: #888; margin-bottom: 10px; }
+        .analyst-output { background-color: rgba(0,0,0,0.4); padding: 12px; border-radius: 4px; font-size: 13px; min-height: 105px; color: #ccc; text-align: left; line-height: 1.4; }
+
+        .blueprint-box { background-color: #002244; border: 3px solid var(--tamiya-white); padding: 20px; border-radius: 6px; }
+        .blueprint-title { color: var(--tamiya-white); font-size: 18px; font-weight: bold; margin-top: 0; margin-bottom: 15px; border-bottom: 1px dashed rgba(255,255,255,0.4); padding-bottom: 5px; }
+        .spec-row { display: grid; grid-template-columns: 210px 1fr; margin-bottom: 10px; font-size: 14px; }
+        @media (max-width: 500px) { .spec-row { grid-template-columns: 1fr; gap: 4px; } }
+        .spec-label { font-weight: bold; color: var(--neon-yellow); }
+        .spec-value { color: var(--tamiya-white); font-family: 'Courier New', Courier, monospace; background-color: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 3px; border-left: 3px solid var(--tamiya-red); }
+        .alert-banner { background-color: rgba(222, 16, 43, 0.15); border: 1px solid var(--tamiya-red); padding: 12px; margin-top: 15px; font-size: 13px; color: #ff9999; border-radius: 4px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="tamiya-header">
+        <h1>TAMIYA MINI 4WD - TRACK ANALYZER</h1>
+        <div class="system-status" id="sys-status">● SYSTEM v7.1 ONLINE - READY TO SYNC GLOBAL DATA</div>
+    </div>
+
+    <div class="main-grid">
+        <div class="left-col">
+            <div class="panel-box boss-panel">
+                <div class="panel-title boss-title">👑 CHIEF OVERSEER (คุมบอร์ด v7.1)</div>
+                <div class="avatar-container"><div class="avatar-boss"><div class="boss-cat"></div></div></div>
+                <div class="boss-quote" id="boss-speech">
+                    "ระบบอัปเกรดฐานข้อมูล Let's & Go!! แล้ว! สแกนความสัมพันธ์เชิงลึกทั้งขนาดล้อ อัตราทดเฟือง มอเตอร์ และสูตรโรลเลอร์สำหรับแก้ทางอุปสรรคแบบ 4-Way Matrix ครบเครื่อง!"
+                </div>
+            </div>
+
+            <div class="panel-box" id="control-box">
+                <div class="panel-title control-title">⚙️ RACE CONFIG & COMMANDS</div>
+                <div class="form-group">
+                    <label for="race-class">🏆 เลือกรุ่นการแข่งขัน (Race Class):</label>
+                    <select id="race-class" class="tamiya-select" onchange="onClassChange()">
+                        <option value="OBU">Open Box Upgrade (OBU)</option>
+                        <option value="STOCK">B-MAX / Stock Class</option>
+                        <option value="OPEN">Open Class (รุ่นแต่งเต็ม)</option>
+                    </select>
+                </div>
+                <button class="btn btn-sync" onclick="syncData()">🔄 Sync Global Track Data</button>
+                <button class="btn" onclick="runSimulation()">🏎️ Run Track Simulation</button>
+                <button class="btn btn-ai" onclick="generateAdvancedReport()">🤖 Run AI Command Center</button>
+                <button class="btn btn-kb" onclick="showKnowledgeBase()">📚 AI Knowledge Base</button>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="analysts-grid">
+                <div class="analyst-card card-track">
+                    <div class="analyst-avatar av-tokichi"></div>
+                    <h3>โทโกจิ สายเทคนิคอล</h3>
+                    <div class="analyst-status">Target: รูปแบบสนาม & อุปสรรคเอาท์</div>
+                    <div class="analyst-output" id="output-track">รอซิงค์เพื่อสแกนเนินกระโดดและเลนเชนจ์...</div>
+                </div>
+
+                <div class="analyst-card card-torque">
+                    <div class="analyst-avatar av-tsuchiya"></div>
+                    <h3>ดร. ซึจิยะ วิศวกรรมเกียร์</h3>
+                    <div class="analyst-status">Target: คำนวณ เฟือง ✕ ล้อ ✕ มอเตอร์</div>
+                    <div class="analyst-output" id="output-torque">รอจับคู่สูตรความเร็วและ Engine Brake...</div>
+                </div>
+
+                <div class="analyst-card card-data">
+                    <div class="analyst-avatar av-retsu"></div>
+                    <h3>เรสึ สายข้อมูลโรลเลอร์</h3>
+                    <div class="analyst-status">Target: สถิติโรลเลอร์แก้ทางระดับโลก</div>
+                    <div class="analyst-output" id="output-data">รอดูสูตรการเซ็ตองศาโรลเลอร์สมมาตร/อสมมาตร...</div>
+                </div>
+            </div>
+
+            <div class="blueprint-box">
+                <div class="blueprint-title">🏁 PERFECT MATCH MATRIX v7.1 (สูตรวิเคราะห์ 4 ปัจจัยสมบูรณ์)</div>
+                <div class="spec-row"><div class="spec-label">SELECTED CLASS:</div><div class="spec-value" id="spec-class">OPEN BOX UPGRADE (OBU)</div></div>
+                <div class="spec-row"><div class="spec-label">GEAR RATIO (อัตราทด):</div><div class="spec-value" id="spec-gear">WAITING_DATA</div></div>
+                <div class="spec-row"><div class="spec-label">WHEEL SIZE (ขนาดล้อ):</div><div class="spec-value" id="spec-wheel">WAITING_DATA</div></div>
+                <div class="spec-row"><div class="spec-label">MOTOR MATCH:</div><div class="spec-value" id="spec-motor">WAITING_DATA</div></div>
+                <div class="spec-row"><div class="spec-label">FRONT ROLLER SETUP:</div><div class="spec-value" id="spec-f-roller">WAITING_DATA</div></div>
+                <div class="spec-row"><div class="spec-label">REAR ROLLER SETUP:</div><div class="spec-value" id="spec-r-roller">WAITING_DATA</div></div>
+                <div class="alert-banner" id="boss-warning">⚠️ SYSTEM ATTENTION: กรุณากดปุ่ม [Sync Global Track Data] เพื่อดึงข้อมูลโมรถแก้ทางอุปสรรคจากอินเทอร์เน็ต</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== คลังสมองวิเคราะห์เชิงลึก (ปรับปรุงความสละสลวยทางภาษา) =====
+    const database = {
+        OBU: {
+            bossSpeech: "กติการุ่น OBU ห้ามติดตั้งเบรกฟองน้ำ! ดังนั้นอุปสรรคสโลปและจุดกระโดดระยะสั้นคือจุดตายที่อันตรายที่สุด จำเป็นต้องใช้กลไกหน่วงความเร็วธรรมชาติจากล้อขนาดเล็ก 24mm อัตราทดเฟือง 4:1 และใช้โรลเลอร์หลังขอบยางเพียงฝั่งเดียวเพื่อช่วยยึดเกาะกำแพงรางขณะแลนดิ้ง!",
+            track: "โทโกจิวิเคราะห์สนาม: ตรวจพบจุดกระโดดระยะสั้นร่วมกับสโลปหักมุม 45 องศา ตัวรถมีความเสี่ยงในการหลุดรางสูงมาก หากไม่ปรับลดองศาโรลเลอร์หน้าลง รถจะเชิดและเหินออกนอกเส้นทางอย่างแน่นอน",
+            torque: "ดร. ซึจิยะคำนวณอัตราทด: กำหนดสเปก 'ล้อเล็ก 24mm' ร่วมกับ 'เฟืองอัตราทด 4:1' เพื่อดึงคุณสมบัติ Engine Brake มาช่วยควบคุมระยะการลอยตัว และเลือกใช้มอเตอร์กลุ่ม Tuned เพื่อรักษาแรงบิดขณะไต่เนินสูง",
+            data: "เรสึสรุปสถิติโพเดียม: แชมป์สาย OBU เลือกใช้การเซ็ตติ้งแบบอสมมาตร (Asymmetric)! ด้านหน้าติดตั้งโรลเลอร์ 13-12mm ปรับองศาคว่ำลง 3 องศา ส่วนคู่หลังจัดสเปกพิเศษ: 'ฝั่งขวาใช้พลาสติกขอบยาง 13mm เพียงข้างเดียว' เพื่อจิกเข้าโค้งขวาหลังจากลงเนิน ส่วนฝั่งซ้ายใช้พลาสติกล้วนเพื่อลดแรงเสียดทานและดีดส่งตัวรถให้เร็วที่สุด",
+            gear: "4:1 / 4.2:1 (เน้นระบบ Engine Brake เพื่อคุมระยะกระโดด)",
+            wheel: "SMALL WHEEL (24mm) - ให้ระยะกระโดดที่ต่ำลง พร้อมจุดศูนย์ถ่วง COG ต่ำสุด",
+            motor: "ATOMIC-TUNED MOTOR (เน้นแรงบิดต้นสำหรับกระชากขึ้นเนิน)",
+            froller: "13-12mm DOUBLE ROLLER (คว่ำองศาลง 3 องศา เพื่อสร้างแรงกด Downforce)",
+            rroller: "ขวา: 13mm พลาสติกขอบยาง (ควบคุมอาการท้ายสะบัด) / ซ้าย: 13mm พลาสติกล้วน (เน้นความเร็ว)",
+            warning: "🚨 กลยุทธ์ OBU: การใช้โรลเลอร์หลังขอบยางแบบอสมมาตร ถือเป็นระบบ 'เบรกในโค้ง' ที่มีประสิทธิภาพสูงที่สุดสำหรับรุ่นที่ห้ามใช้ฟองน้ำเบรก"
+        },
+        STOCK: {
+            bossSpeech: "รุ่น B-MAX มุ่งเน้นการทำความเร็วสูงสุดบนทางตรงยาว! ไม่ต้องกังวลเรื่องสะพานเปลี่ยนเลน เพียงจับคู่ล้อขนาดกลางเข้ากับเฟืองความเร็วสูง 3.5:1 แล้วเปิดโอกาสให้โรลเลอร์แบริ่ง 19mm ทำงานได้อย่างอิสระ จากนั้นเซ็ตตำแหน่งเบรกท้ายให้ต่ำก็เพียงพอแล้ว!",
+            track: "โทโกจิวิเคราะห์สนาม: รูปแบบทางตรงยาวต่อเนื่องสลับกับสะพานเปลี่ยนเลน (Lane Change) รถที่ใช้ความเร็วสูงอาจเสี่ยงเหินหลุดทางวิ่งฝั่งขวา จำเป็นต้องพึ่งพาชุด Under-Stabilizer ที่โรลเลอร์หน้าฝั่งขวาในการประคองตัวรถ",
+            torque: "ดร. ซึจิยะคำนวณอัตราทด: กำหนดจับคู่ 'ล้อขนาดกลาง 26mm' ร่วมกับ 'เฟืองความเร็วสูง 3.5:1' เพื่อรีดสปีดปลายให้ถึงขีดสุด โดยรอบมอเตอร์ของ Mach-Dash จะทำงานได้อย่างเสถียรที่สุดบนพิกัดล้อขนาดนี้",
+            data: "เรสึสรุปสถิติโพเดียม: แชมป์ในรุ่นนี้เลือกเซ็ตติ้งแบบสมมาตร โดยใช้โรลเลอร์แบริ่งอลูมิเนียมล้วนขนาด 19mm ทั้งด้านหน้าและด้านหลังเพื่อลดแรงเสียดทานในโค้งกว้าง แต่เสริมความปลอดภัยด้วยการติดตั้งตุ้มประคอง (Stabilizer) ใต้โรลเลอร์หน้าขวาเพื่อแก้ทางสะพานเปลี่ยนเลน",
+            gear: "3.5:1 (Super Speed Gear ชมพู/เขียว) - มอบความเร็วปลายสูงสุด",
+            wheel: "MEDIUM WHEEL (26mm) - รักษาสปีดและการทรงตัวในช่วงทางตรงยาวได้อย่างสมบูรณ์แบบ",
+            motor: "MACH-DASH PRO / HYPER-DASH 3 (ให้รอบเครื่องยนต์จัดจ้านและกระแสไฟเสถียร)",
+            froller: "19mm ALUMINUM BEARINGS (พร้อม Under-Stabilizer ฝั่งขวาเพื่อแก้ทางเลนเชนจ์)",
+            rroller: "19mm ALUMINUM BEARINGS (ติดตั้งสมมาตรคู่บน-ล่าง ซ้าย-ขวา) - รักษาสปีดในโค้งกว้าง",
+            warning: "⚠️ ข้อควรระวัง: เนื่องจากความเร็วปลายสูงมาก แนะนำให้ติดตั้งเบรกฟองน้ำสีชมพูไว้ที่ส่วนท้ายรถ โดยให้มีความสูงจากพื้น 1.5mm เพื่อช่วยชะลอความเร็วขณะขึ้นทางลาด"
+        },
+        OPEN: {
+            bossSpeech: "รุ่น Open Class ที่ต้องเผชิญหน้ากับโค้งสลาลมและโค้ง S ต่อเนื่อง! ระบบโช้คอัพและข้อต่อสไลด์ห้ามมีความฝืด และโรลเลอร์หลังคู่ล่างต้องเลือกใช้ขอบยางเพื่อช่วยดูดซับแรงเหวี่ยงหนีศูนย์กลาง!",
+            track: "โทโกจิวิเคราะห์สนาม: ตรวจพบแทร็กสไตล์เทคนิคอลที่มีโค้งสลับซ้ายขวาอย่างกระชั้นชิด (Slalom) ท้ายรถจะเกิดอาการสะบัดอย่างรุนแรงตลอดเวลาอันเนื่องมาจากแรงเหวี่ยงหนีศูนย์กลางที่สูง",
+            torque: "ดร. ซึจิยะคำนวณอัตราทด: แนะนำให้เลือกใช้ 'ล้อขนาดกลางปาดบางพิเศษ (25mm)' เพื่อลดน้ำหนักใต้สปริง ผสานกับ 'เฟืองความเร็วสูง 3.7:1' เพื่อสร้างความสมดุลระหว่างแรงบิดและการตอบสนองในโค้งแคบ",
+            data: "เรสึสรุปสถิติโพเดียม: สูตรของทีมแชมป์เลือกใช้โรลเลอร์หน้าแบริ่งล้วนขนาด 13mm เพื่อวงเลี้ยวที่กระชับ ส่วนชุดหลังใช้ระบบผสม 'คู่บน 19mm อลูมิเนียมล้วน / คู่ล่าง 19mm ขอบยาง' เพื่อช่วยจิกรางและรักษาเสถียรภาพในโค้งสลาลม",
+            gear: "3.7:1 (High Speed Gear เหลือง) - เพิ่มความคล่องตัวและการตอบสนองในโค้งต่อเนื่อง",
+            wheel: "MEDIUM PRE-CUT (25mm) - ยางปาดบาง น้ำหนักเบา ช่วยลดแรงเหวี่ยงหนีศูนย์กลาง",
+            motor: "SPRINT-DASH MOTOR (ให้รอบจัด สามารถเร่งความเร็วออกจากโค้งได้อย่างฉับไว)",
+            froller: "13mm BEARING ROLLERS (ช่วยให้วงเลี้ยวแคบลง) + ชุดกันดรอปใต้โครงหน้า",
+            rroller: "คู่บน: 19mm อลูมิเนียมล้วน / คู่ล่าง: 19mm ขอบยาง (ซ้าย-ขวา) - ซับแรงเหวี่ยงหนีศูนย์ในโค้ง S",
+            warning: "⚠️ ข้อควรระวัง: ควรตรวจสอบความยืดหยุ่นของโช้คสไลด์ (Sliding Damper) หากระบบแข็งเกินไป ยางของโรลเลอร์ตัวล่างจะจิกรางรุนแรงจนส่งผลให้หน้าถิ่มหลุดราง"
+        }
+    };
+
+    const mini4wdKnowledgeBase = {
+        trackTypes: {
+            speed: { name: "ทางตรงยาว (Ultra Straight)", wheel: "29-31mm (ล้อใหญ่)", gear: "3.5:1", motor: "Sprint-Dash / Power-Dash", roller: "19mm แบริ่งอลูมิเนียมชุบน้ำมันสูตรลื่นพิเศษ" },
+            technical: { name: "โค้งถี่/สลาลม (Technical/Slalom)", wheel: "24-25mm (ล้อเล็ก/ปาดบาง)", gear: "3.7:1", motor: "Atomic-Tuned / Light-Dash", roller: "13mm แบริ่งหน้า (วงเลี้ยวแคบ) + หลังขอบยางเพื่อดูดซับแรงเหวี่ยง" },
+            slope: { name: "เนินกระโดด/สโลปสูง (Jump & Slope)", wheel: "24mm (ล้อเล็ก COG ต่ำ)", gear: "3.7:1 - 4:1 (เน้น Engine Brake)", motor: "Atomic-Tuned (ให้แรงบิดเริ่มต้นสูง)", roller: "หน้าคว่ำองศา 2-3° ดึงรถลงแทร็ก + หลังแบริ่งคุมท้ายดีด" },
+            lanechange: { name: "สะพานเปลี่ยนเลน (Lane Change)", wheel: "26mm (ล้อกลางควบคุมง่าย)", gear: "3.5:1 / 3.7:1", motor: "Mach-Dash / Hyper-Dash", roller: "หน้าซ้ายแบริ่งเอียงจิกราง + หน้าขวาติดตั้ง Under-Stabilizer ป้องกันการเหิน" }
+        }
+    };
+
+    const aiBoss = {
+        evaluate(trackRisk, speed, stability){
+            if(trackRisk > 80 && stability < 60) return "คำเตือน: ความเสี่ยงสูงเกินไป! แนะนำให้ปรับองศาโรลเลอร์หน้าลง หรือเปลี่ยนไปใช้เฟืองอัตราทดสูงเพื่อเพิ่ม Engine Brake คุมระยะกระโดด";
+            if(speed < 70) return "วิเคราะห์: ความเร็วตัวรถยังไม่ได้เกณฑ์มาตรฐาน แนะนำให้ปรับไปใช้เฟืองความเร็วสูง 3.5:1 หรือเปลี่ยนมอเตอร์กลุ่ม Dash และลดหน้ายางให้บางลงเพื่อเพิ่มสปีดปลาย";
+            return "ผลประเมิน: เซ็ตอัพมีความสมดุลในระดับแชมป์! อัตราทดเฟือง ขนาดล้อ และระบบโรลเลอร์ทำงานสอดประสานกันอย่างสมบูรณ์แบบ พร้อมลงแข่งขันครับ!";
+        }
+    };
+
+    function onClassChange() {
+        const currentClass = document.getElementById('race-class').value;
+        let className = currentClass === "OBU" ? "OPEN BOX UPGRADE (OBU)" : currentClass === "STOCK" ? "B-MAX / STOCK CLASS" : "OPEN CLASS (รุ่นแต่งเต็ม)";
+        document.getElementById('spec-class').innerText = className;
+        document.getElementById('sys-status').innerText = "● CLASS CHANGED - AWAITING NEW MATRIX SYNC";
+        document.getElementById('sys-status').style.color = "var(--tamiya-white)";
+        document.getElementById('sys-status').style.borderColor = "var(--tamiya-blue)";
+    }
+
+    function syncData() {
+        const currentClass = document.getElementById('race-class').value;
+        const data = database[currentClass];
+
+        document.getElementById('sys-status').innerText = "● INJECTING INTERACTIVE OBSTACLE COUNTERMEASURE MATRIX...";
+        document.getElementById('sys-status').style.color = "var(--neon-yellow)";
+        document.getElementById('sys-status').style.borderColor = "var(--neon-yellow)";
+
+        setTimeout(() => {
+            document.getElementById('sys-status').innerText = "● SYSTEM v7.1 COMPLETE - 4-WAY PART MATRIX ALIGNED";
+            document.getElementById('sys-status').style.color = "var(--neon-green)";
+            document.getElementById('sys-status').style.borderColor = "var(--neon-green)";
+
+            document.getElementById('boss-speech').innerText = data.bossSpeech;
+            document.getElementById('output-track').innerText = data.track;
+            document.getElementById('output-torque').innerText = data.torque;
+            document.getElementById('output-data').innerText = data.data;
+
+            document.getElementById('spec-gear').innerText = data.gear;
+            document.getElementById('spec-wheel').innerText = data.wheel;
+            document.getElementById('spec-motor').innerText = data.motor;
+            document.getElementById('spec-f-roller').innerText = data.froller;
+            document.getElementById('spec-r-roller').innerText = data.rroller;
+            
+            document.getElementById('boss-warning').innerText = data.warning;
+        }, 1000);
+    }
+
+    function runSimulation() {
+        if(document.getElementById('spec-gear').innerText === "WAITING_DATA") { alert("กรุณากดปุ่ม Sync ข้อมูลสนามก่อนรันระบบจำลองครับท่านประธาน!"); return; }
+        const currentClass = document.getElementById('race-class').value;
+        if(currentClass === "OBU") {
+            alert("🏎️ ระบบจำลองผล OBU: ล้อขนาดเล็ก 24mm ให้จุดศูนย์ถ่วงต่ำ ทรงตัวได้ดีเยี่ยมขณะแลนดิ้ง! อัตราทดเฟือง 4:1 ช่วยหน่วงระยะกระโดดให้รถสัมผัสพื้นได้อย่างแม่นยำ และในช่วงโค้งหักศอกอันตราย... โรลเลอร์หลังขอบยางฝั่งขวาจะช่วยยึดเกาะกำแพงรางได้อย่างมั่นคง ป้องกันอาการท้ายสะบัดหลุดคว่ำได้อย่างสมบูรณ์แบบ!");
+        } else if(currentClass === "STOCK") {
+            alert("🏎️ ระบบจำลองผล B-MAX: ล้อขนาดกลาง 26mm ผสานเฟืองสปีด 3.5:1 ช่วยส่งกำลังความเร็วปลายได้อย่างเต็มประสิทธิภาพบนทางตรงยาว จังหวะเข้าสะพานเปลี่ยนเลนฝั่งขวา ชุด Under-Stabilizer ด้านหน้าขวาจะช่วยประคองระนาบรถให้อยู่ในร่องราง ป้องกันการเหินหลุดเลนได้อย่างแม่นยำ!");
+        } else {
+            alert("🏎️ ระบบจำลองผล OPEN CLASS: ระบบโช้คอัพอิสระและข้อต่อสไลด์ช่วยซับแรงกระแทกขณะแลนดิ้งได้อย่างดีเยี่ยม เฟืองความเร็วสูง 3.7:1 และล้อปาดบางช่วยเร่งความเร็วออกจากโค้งแคบได้อย่างฉับไว โรลเลอร์หน้าขนาด 13mm ให้วงเลี้ยวที่กระชับขณะเข้าโค้งสลาลมต่อเนื่อง โดยมีโรลเลอร์หลังคู่ล่างขอบยางคอยทำหน้าที่ซับแรงเหวี่ยงหนีศูนย์กลาง ตัวรถทรงตัวนิ่งสนิทตามมาตรฐานระดับมืออาชีพ!");
+        }
+    }
+
+    function generateAdvancedReport(){
+        const trackRisk = Math.floor(Math.random()*40)+60;
+        const speed = Math.floor(Math.random()*30)+65;
+        const stability = Math.floor(Math.random()*30)+60;
+
+        const report =
+            "🤖 OY AI COMMAND CENTER REPORT v7.1\n" +
+            "-----------------------------------------\n" +
+            "TRACK AI (โทโกจิ): วิเคราะห์ความเสี่ยงสนาม " + trackRisk + "%\n" +
+            "TORQUE AI (ดร. ซึจิยะ): ประสิทธิภาพความเร็ว " + speed + "%\n" +
+            "DATA AI (เรสึ): เสถียรภาพและการทรงตัวตัวรถ " + stability + "%\n\n" +
+            "👑 BOSS AI EVALUATION:\n\"" + aiBoss.evaluate(trackRisk, speed, stability) + "\"";
+
+        alert(report);
+    }
+
+    function showKnowledgeBase(){
+        let msg = "📚 AI KNOWLEDGE BASE v7.1 (คลังข้อมูลสรุปสูตรแก้ทางอุปสรรค)\n\n";
+        for(const k in mini4wdKnowledgeBase.trackTypes){
+            const t = mini4wdKnowledgeBase.trackTypes[k];
+            msg += `▶ ${t.name}\n• ขนาดล้อที่เหมาะสม: ${t.wheel}\n• อัตราทดเฟือง: ${t.gear}\n• มอเตอร์แนะนำ: ${t.motor}\n• รูปแบบการจัดโรลเลอร์: ${t.roller}\n\n`;
+        }
+        alert(msg);
+    }
+</script>
+
+</body>
+</html>
